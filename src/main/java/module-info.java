@@ -16,7 +16,7 @@ module com.example.batallanaval {
     // exports com.example.batallanaval.model.machine;
     // exports com.example.batallanaval.model.persistence;
     // exports com.example.batallanaval.view;
-    // exports com.example.batallanaval.view.shapes;
+    exports com.example.batallanaval.view.shapes;
     // exports com.example.batallanaval.view.alert;
     // opens com.example.batallanaval.controller to javafx.fxml;
     // exports com.example.batallanaval.controller;
