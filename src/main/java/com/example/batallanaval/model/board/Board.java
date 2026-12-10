@@ -30,7 +30,10 @@ public class Board implements Serializable {
     /** Cantidad de filas y de columnas. */
     public static final int SIZE = 10;
 
+    /** Estado de cada casilla: grid[fila][columna]. */
     private final CellState[][] grid;
+
+    /** Barcos colocados en el tablero. */
     private final List<Ship> ships;
 
     /**

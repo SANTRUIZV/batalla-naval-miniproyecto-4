@@ -15,6 +15,7 @@ import com.example.batallanaval.model.board.Coordinate;
  */
 public class CellAlreadyShotException extends RuntimeException {
 
+    /** Casilla en la que se repitió el disparo. */
     private final Coordinate coordinate;
 
     /**

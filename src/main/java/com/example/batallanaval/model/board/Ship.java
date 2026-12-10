@@ -23,9 +23,13 @@ public class Ship implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
+    /** Tipo del barco. */
     private final ShipType type;
+    /** Horizontal o vertical. */
     private final Orientation orientation;
+    /** Casillas que ocupa, desde la primera. */
     private final List<Coordinate> cells;
+    /** Casillas que ya recibieron un disparo (un Set no guarda repetidos). */
     private final Set<Coordinate> hitCells;
 
     /**
