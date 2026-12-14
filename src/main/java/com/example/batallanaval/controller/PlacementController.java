@@ -2,15 +2,24 @@ package com.example.batallanaval.controller;
 
 import com.example.batallanaval.model.board.Board;
 import com.example.batallanaval.model.board.Orientation;
+import com.example.batallanaval.model.board.Ship;
 import com.example.batallanaval.model.board.ShipType;
+import com.example.batallanaval.model.exceptions.InvalidPlacementException;
 import com.example.batallanaval.view.BoardView;
 import com.example.batallanaval.view.alert.AlertBox;
 import com.example.batallanaval.view.alert.IAlertBox;
 import com.example.batallanaval.view.shapes.ShipShape;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.input.ClipboardContent;
+import javafx.scene.input.DataFormat;
+import javafx.scene.input.DragEvent;
+import javafx.scene.input.Dragboard;
+import javafx.scene.input.MouseEvent;
+import javafx.scene.input.TransferMode;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
@@ -20,14 +29,17 @@ import java.util.List;
 /**
  * Controlador de la ventana de colocación de la flota (HU-1).
  * <p>
- * Muestra los barcos que faltan por colocar y el tablero del humano. En este
- * commit los botones tienen el comportamiento base; el arrastre, el resaltado
- * verde/rojo y la rotación con la tecla R se completan en J3.
+ * Permite arrastrar los barcos pendientes al tablero, resaltar en verde o rojo
+ * las casillas donde caben o no, retirar barcos ya colocados con un clic y
+ * rotar la orientación con el botón o con la tecla R.
  *
  * @author Juan Manuel Cadena
  * @version 1.0
  */
 public class PlacementController {
+
+    /** Formato del contenido que se arrastra desde la lista al tablero. */
+    private static final DataFormat SHIP_DATA = new DataFormat("application/x-batallanaval-ship");
 
     /** Tamaño de las casillas pequeñas de la lista de barcos pendientes. */
     private static final double PENDING_CELL_SIZE = 22;
@@ -79,8 +91,27 @@ public class PlacementController {
     private void initialize() {
         boardView = new BoardView();
         boardContainer.getChildren().setAll(boardView);
+        installBoardHandlers();
         refreshView();
         showMessage("Arrastra los barcos al tablero o pulsa Aleatorio.", false);
+    }
+
+    /**
+     * Configura los eventos de arrastre y clic de cada casilla del tablero.
+     */
+    private void installBoardHandlers() {
+        for (int row = 0; row < Board.SIZE; row++) {
+            for (int col = 0; col < Board.SIZE; col++) {
+                final int r = row;
+                final int c = col;
+                StackPane cell = boardView.getCell(r, c);
+                cell.setOnDragOver(event -> onDragOver(event, r, c));
+                cell.setOnDragExited(event -> boardView.clearHighlights());
+                cell.setOnDragDropped(event -> onDrop(event, r, c));
+                cell.setOnDragDetected(event -> onCellDragDetected(event, r, c));
+                cell.setOnMouseClicked(event -> onCellClicked(r, c));
+            }
+        }
     }
 
     /**
@@ -95,6 +126,7 @@ public class PlacementController {
 
     /**
      * Llena la columna izquierda con un {@link ShipShape} por cada barco pendiente.
+     * El dibujo usa la orientación actual para que el jugador vea cómo quedará.
      */
     private void populatePendingShips() {
         pendingShipsBox.getChildren().clear();
@@ -104,13 +136,14 @@ public class PlacementController {
             item.setAlignment(Pos.CENTER_LEFT);
             item.getStyleClass().add("pending-item");
 
-            ShipShape shape = new ShipShape(type, Orientation.HORIZONTAL, PENDING_CELL_SIZE);
+            ShipShape shape = new ShipShape(type, currentOrientation, PENDING_CELL_SIZE);
             shape.setMouseTransparent(true);
 
             Label name = new Label(type.getDisplayName());
             name.getStyleClass().add("pending-name");
 
             item.getChildren().addAll(shape, name);
+            item.setOnDragDetected(event -> startDrag(event, item, type, currentOrientation));
             pendingShipsBox.getChildren().add(item);
         }
     }
@@ -128,21 +161,174 @@ public class PlacementController {
     }
 
     /**
-     * Handler base del botón "Rotar (R)": cambia la orientación actual.
-     * En J3 se completa con la tecla R y el resaltado al arrastrar.
+     * Inicia el arrastre de un barco pendiente o de uno ya colocado.
+     *
+     * @param event       evento de mouse que inició el arrastre
+     * @param source      nodo desde el que se arrastra
+     * @param type        tipo de barco
+     * @param orientation orientación con la que se va a colocar
      */
-    @FXML
-    private void onRotate() {
-        currentOrientation = currentOrientation.toggle();
-        showMessage("Orientación: " + currentOrientation.name().toLowerCase(), false);
+    private void startDrag(MouseEvent event, Node source, ShipType type, Orientation orientation) {
+        Dragboard dragboard = source.startDragAndDrop(TransferMode.MOVE);
+        ClipboardContent content = new ClipboardContent();
+        content.put(SHIP_DATA, type.name() + ";" + orientation.name());
+        dragboard.setContent(content);
+        dragboard.setDragView(source.snapshot(null, null));
+        source.setOnDragDone(done -> boardView.clearHighlights());
+        event.consume();
     }
 
     /**
-     * Handler base del botón "Aleatorio": coloca toda la flota al azar.
+     * Lee el barco que se está arrastrando desde el dragboard.
+     *
+     * @param dragboard contenido del arrastre
+     * @return los datos del barco, o null si el contenido no es válido
+     */
+    private ShipDragData readDragData(Dragboard dragboard) {
+        if (dragboard == null || !dragboard.hasContent(SHIP_DATA)) {
+            return null;
+        }
+        Object content = dragboard.getContent(SHIP_DATA);
+        if (!(content instanceof String payload)) {
+            return null;
+        }
+        String[] parts = payload.split(";");
+        if (parts.length != 2) {
+            return null;
+        }
+        try {
+            return new ShipDragData(ShipType.valueOf(parts[0]), Orientation.valueOf(parts[1]));
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
+
+    /**
+     * Resalta las casillas que ocuparía el barco al pasar sobre una casilla.
+     *
+     * @param event evento de arrastre
+     * @param row   fila de la casilla
+     * @param col   columna de la casilla
+     */
+    private void onDragOver(DragEvent event, int row, int col) {
+        ShipDragData data = readDragData(event.getDragboard());
+        if (data == null) {
+            return;
+        }
+        event.acceptTransferModes(TransferMode.MOVE);
+        highlightPlacement(data.type(), data.orientation(), row, col);
+        event.consume();
+    }
+
+    /**
+     * Pinta en verde o rojo las casillas que ocuparía el barco.
+     *
+     * @param type        tipo de barco
+     * @param orientation orientación con la que se arrastra
+     * @param row         fila de la primera casilla
+     * @param col         columna de la primera casilla
+     */
+    private void highlightPlacement(ShipType type, Orientation orientation, int row, int col) {
+        boardView.clearHighlights();
+        boolean valid = board.canPlace(type, row, col, orientation);
+        for (int i = 0; i < type.getSize(); i++) {
+            int cellRow = row + (orientation == Orientation.VERTICAL ? i : 0);
+            int cellCol = col + (orientation == Orientation.HORIZONTAL ? i : 0);
+            boardView.highlightCell(cellRow, cellCol, valid);
+        }
+    }
+
+    /**
+     * Suelta el barco arrastrado en una casilla e intenta colocarlo.
+     *
+     * @param event evento de soltar
+     * @param row   fila de la casilla
+     * @param col   columna de la casilla
+     */
+    private void onDrop(DragEvent event, int row, int col) {
+        ShipDragData data = readDragData(event.getDragboard());
+        boolean success = false;
+        if (data != null) {
+            try {
+                board.placeShip(data.type(), row, col, data.orientation());
+                showMessage("", false);
+                success = true;
+            } catch (InvalidPlacementException e) {
+                showMessage(e.getMessage(), true);
+            }
+        }
+        boardView.clearHighlights();
+        refreshView();
+        event.setDropCompleted(success);
+        event.consume();
+    }
+
+    /**
+     * Inicia el arrastre de un barco ya colocado, retirándolo del tablero para
+     * que el jugador lo pueda volver a ubicar.
+     *
+     * @param event evento de mouse
+     * @param row   fila de la casilla pulsada
+     * @param col   columna de la casilla pulsada
+     */
+    private void onCellDragDetected(MouseEvent event, int row, int col) {
+        Ship ship = board.getShipAt(row, col);
+        if (ship == null) {
+            return;
+        }
+        ShipType type = ship.getType();
+        Orientation orientation = ship.getOrientation();
+        board.removeShip(ship);
+        refreshView();
+        boardView.clearHighlights();
+        showMessage("Barco retirado; suéltalo en una casilla válida.", false);
+        startDrag(event, boardView.getCell(row, col), type, orientation);
+    }
+
+    /**
+     * Retira un barco colocado cuando el jugador hace clic sobre él.
+     *
+     * @param row fila de la casilla pulsada
+     * @param col columna de la casilla pulsada
+     */
+    private void onCellClicked(int row, int col) {
+        Ship ship = board.getShipAt(row, col);
+        if (ship == null) {
+            return;
+        }
+        board.removeShip(ship);
+        boardView.clearHighlights();
+        refreshView();
+        showMessage("Barco retirado. Vuelve a colocarlo.", false);
+    }
+
+    /**
+     * Alterna la orientación actual y actualiza el dibujo de los pendientes.
+     */
+    public void rotate() {
+        currentOrientation = currentOrientation.toggle();
+        boardView.clearHighlights();
+        populatePendingShips();
+        showMessage("Orientación: "
+                + (currentOrientation == Orientation.HORIZONTAL ? "horizontal" : "vertical"), false);
+    }
+
+    /**
+     * Handler del botón "Rotar (R)".
+     */
+    @FXML
+    private void onRotate() {
+        rotate();
+    }
+
+    /**
+     * Handler del botón "Aleatorio": limpia el tablero y coloca toda la flota al azar.
      */
     @FXML
     private void onRandom() {
+        board.clear();
         board.placeFleetRandomly();
+        boardView.clearHighlights();
         refreshView();
         showMessage("Flota colocada al azar.", false);
     }
@@ -201,5 +387,14 @@ public class PlacementController {
      */
     public BoardView getBoardView() {
         return boardView;
+    }
+
+    /**
+     * Datos del barco que se está arrastrando.
+     *
+     * @param type        tipo de barco
+     * @param orientation orientación con la que se coloca
+     */
+    private record ShipDragData(ShipType type, Orientation orientation) {
     }
 }

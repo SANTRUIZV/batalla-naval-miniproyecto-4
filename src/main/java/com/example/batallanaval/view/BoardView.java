@@ -33,6 +33,11 @@ public class BoardView extends GridPane {
     /** Lado de una casilla, en píxeles. */
     public static final double DEFAULT_CELL_SIZE = 44;
 
+    /** Estilo de una casilla donde el barco cabe. */
+    private static final String VALID_CLASS = "cell-valid";
+    /** Estilo de una casilla donde el barco no cabe. */
+    private static final String INVALID_CLASS = "cell-invalid";
+
     private final double cellSize;
     private final StackPane[][] cells = new StackPane[Board.SIZE][Board.SIZE];
     private final List<Node> shipNodes = new ArrayList<>();
@@ -185,6 +190,34 @@ public class BoardView extends GridPane {
                 } else if (state == CellState.SUNK) {
                     drawMarker(row, col, ShotResult.SUNK);
                 }
+            }
+        }
+    }
+
+    /**
+     * Pinta una casilla como válida o inválida mientras se arrastra un barco.
+     * Las coordenadas fuera del tablero se ignoran.
+     *
+     * @param row   fila (0 a 9)
+     * @param col   columna (0 a 9)
+     * @param valid true para verde; false para rojo
+     */
+    public void highlightCell(int row, int col, boolean valid) {
+        if (row < 0 || row >= Board.SIZE || col < 0 || col >= Board.SIZE) {
+            return;
+        }
+        StackPane cell = cells[row][col];
+        cell.getStyleClass().removeAll(VALID_CLASS, INVALID_CLASS);
+        cell.getStyleClass().add(valid ? VALID_CLASS : INVALID_CLASS);
+    }
+
+    /**
+     * Quita el resaltado de todas las casillas.
+     */
+    public void clearHighlights() {
+        for (int row = 0; row < Board.SIZE; row++) {
+            for (int col = 0; col < Board.SIZE; col++) {
+                cells[row][col].getStyleClass().removeAll(VALID_CLASS, INVALID_CLASS);
             }
         }
     }

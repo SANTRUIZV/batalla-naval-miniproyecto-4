@@ -6,6 +6,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.image.Image;
+import javafx.scene.input.KeyCode;
 import javafx.stage.Stage;
 
 import java.io.IOException;
@@ -50,6 +51,12 @@ public class PlacementStage extends Stage {
             if (cssUrl != null) {
                 scene.getStylesheets().add(cssUrl.toExternalForm());
             }
+            scene.setOnKeyPressed(event -> {
+                if (event.getCode() == KeyCode.R) {
+                    controller.rotate();
+                    event.consume();
+                }
+            });
             setScene(scene);
         } catch (IOException e) {
             throw new IllegalStateException("No se pudo cargar la ventana de colocación", e);
