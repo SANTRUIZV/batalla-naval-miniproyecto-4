@@ -52,3 +52,118 @@
 .primary-button:disabled {
     -fx-opacity: 0.45;
 }
+
+/* ---------- Ventana de colocación ---------- */
+
+.placement-root {
+    -fx-background-color: linear-gradient(to bottom, #0b3954, #0a4f66);
+}
+
+.sidebar {
+    -fx-background-color: rgba(4, 34, 48, 0.55);
+    -fx-background-radius: 12px;
+    -fx-padding: 16px;
+}
+
+.panel-title {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #f2f7fa;
+}
+
+.pending-scroll {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+}
+
+.pending-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.pending-list {
+    -fx-padding: 4px;
+}
+
+.pending-item {
+    -fx-background-color: rgba(184, 224, 232, 0.12);
+    -fx-background-radius: 8px;
+    -fx-padding: 8px 10px;
+}
+
+.pending-name {
+    -fx-text-fill: #e8f4f7;
+    -fx-font-size: 13px;
+}
+
+.board-container {
+    -fx-padding: 16px;
+    -fx-alignment: center;
+}
+
+.board-grid {
+    -fx-background-color: #062a3a;
+    -fx-padding: 6px;
+    -fx-background-radius: 10px;
+}
+
+.board-cell {
+    -fx-background-color: #8ccfe0;
+    -fx-border-color: #0b3954;
+    -fx-border-width: 1px;
+}
+
+.board-cell:hover {
+    -fx-background-color: #b7e3ee;
+}
+
+.board-coordinate {
+    -fx-text-fill: #d7eef4;
+    -fx-font-weight: bold;
+    -fx-font-size: 13px;
+    -fx-alignment: center;
+}
+
+.board-corner {
+    -fx-background-color: transparent;
+}
+
+.bottom-bar {
+    -fx-padding: 12px 0 0 0;
+}
+
+.action-bar {
+    -fx-alignment: center-left;
+}
+
+.secondary-button {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #e8f4f7;
+    -fx-background-color: rgba(184, 224, 232, 0.18);
+    -fx-border-color: #7fd1de;
+    -fx-border-radius: 16px;
+    -fx-background-radius: 16px;
+    -fx-padding: 8px 16px;
+    -fx-cursor: hand;
+}
+
+.secondary-button:hover {
+    -fx-background-color: rgba(184, 224, 232, 0.32);
+}
+
+.secondary-button:pressed {
+    -fx-background-color: rgba(184, 224, 232, 0.45);
+}
+
+.message-label {
+    -fx-font-size: 13px;
+    -fx-min-height: 18px;
+}
+
+.message-ok {
+    -fx-text-fill: #9be7a8;
+}
+
+.message-error {
+    -fx-text-fill: #ff8a80;
+}

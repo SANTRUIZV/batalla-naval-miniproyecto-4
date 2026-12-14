@@ -1,7 +1,6 @@
 package com.example.batallanaval.controller;
 
-import com.example.batallanaval.view.alert.AlertBox;
-import com.example.batallanaval.view.alert.IAlertBox;
+import com.example.batallanaval.view.PlacementStage;
 import javafx.beans.binding.Bindings;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -27,9 +26,6 @@ public class WelcomeController {
     @FXML
     private Button playButton;
 
-    /** Caja de alertas para avisarle al jugador. */
-    private final IAlertBox alertBox = new AlertBox();
-
     /** Nickname confirmado por el jugador; null hasta que pulse "Jugar". */
     private String nickname;
 
@@ -47,13 +43,14 @@ public class WelcomeController {
     }
 
     /**
-     * Se ejecuta al pulsar "Jugar". Por ahora valida el nickname y muestra
-     * un saludo; la transición a la siguiente ventana se agrega en J5.
+     * Se ejecuta al pulsar "Jugar": guarda el nickname y abre la ventana
+     * de colocación de la flota.
      */
     @FXML
     private void onPlay() {
         nickname = nicknameField.getText().trim();
-        alertBox.showInfo("Batalla Naval", "¡Bienvenido, " + nickname + "!");
+        new PlacementStage().show();
+        playButton.getScene().getWindow().hide();
     }
 
     /**
