@@ -1,5 +1,6 @@
 package com.example.batallanaval;
 
+import com.example.batallanaval.view.WelcomeStage;
 import javafx.application.Application;
 import javafx.stage.Stage;
 
@@ -14,16 +15,12 @@ import javafx.stage.Stage;
 public class Main extends Application {
 
     /**
-     * Abre la ventana principal del juego.
-     * <p>
-     * Por ahora muestra una ventana vacía. Cuando exista {@code WelcomeStage}
-     * se reemplaza por {@code WelcomeStage.getInstance().show()}.
+     * Abre la ventana de inicio del juego.
      *
      * @param stage ventana que entrega JavaFX
      */
     @Override
     public void start(Stage stage) {
-        stage.setTitle("Batalla Naval");
-        stage.show();
+        WelcomeStage.getInstance().show();
     }
 }
