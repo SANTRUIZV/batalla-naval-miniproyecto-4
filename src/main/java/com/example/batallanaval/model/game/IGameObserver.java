@@ -13,5 +13,8 @@ public interface IGameObserver {
 
     void onGameOver(boolean playerWon);
 
+    default void onSaveError(String message) {
+    }
+
 }
 
