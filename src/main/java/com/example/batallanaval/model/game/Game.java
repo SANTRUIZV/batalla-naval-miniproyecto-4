@@ -25,6 +25,7 @@ public class Game implements IGame {
     private boolean gameOver;
 
     private IShotStrategy shotStrategy;
+    private MachineTurnThread machineThread;
 
     private final List<IGameObserver> observers = new ArrayList<>();
 
@@ -70,6 +71,9 @@ public class Game implements IGame {
         playerTurn = state.isPlayerTurn();
         gameOver = state.isFinished();
         battleStarted = true;
+        if (!gameOver && !playerTurn) {
+            startMachineTurn();
+        }
     }
 
     @Override
@@ -144,6 +148,10 @@ public class Game implements IGame {
             });
         }
 
+        if (!gameOver && !playerTurn) {
+            startMachineTurn();
+        }
+
         return result;
     }
 
@@ -212,6 +220,21 @@ public class Game implements IGame {
 
     @Override
     public void stop() {
-        // Se implementará al crear MachineTurnThread.
+
+        if (machineThread != null) {
+            machineThread.cancelTurn();
+            machineThread = null;
+        }
+    }
+    private void startMachineTurn() {
+
+        if (!battleStarted || gameOver || playerTurn) {
+            return;
+        }
+
+        stop();
+
+        machineThread = new MachineTurnThread(this);
+        machineThread.start();
     }
 }
