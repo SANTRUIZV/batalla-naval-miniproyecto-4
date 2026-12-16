@@ -8,6 +8,8 @@ import com.example.batallanaval.model.machine.RandomShotStrategy;
 import com.example.batallanaval.model.persistence.GameState;
 import com.example.batallanaval.model.persistence.PlayerInfo;
 import com.example.batallanaval.model.board.Coordinate;
+import com.example.batallanaval.model.persistence.SaveManager;
+import java.io.IOException;
 
 import javafx.application.Platform;
 
@@ -26,6 +28,8 @@ public class Game implements IGame {
 
     private IShotStrategy shotStrategy;
     private MachineTurnThread machineThread;
+
+    private final SaveManager saveManager = new SaveManager();
 
     private final List<IGameObserver> observers = new ArrayList<>();
 
@@ -106,6 +110,7 @@ public class Game implements IGame {
 
         battleStarted = true;
         playerTurn = true;
+        saveGame();
     }
 
     @Override
@@ -129,7 +134,7 @@ public class Game implements IGame {
         } else if (result == ShotResult.WATER) {
             playerTurn = false;
         }
-
+        saveGame();
         boolean finished = gameOver;
         boolean currentTurn = playerTurn;
 
@@ -175,7 +180,7 @@ public class Game implements IGame {
         } else if (result == ShotResult.WATER) {
             playerTurn = true;
         }
-
+        saveGame();
         boolean finished = gameOver;
         boolean currentTurn = playerTurn;
 
@@ -226,6 +231,7 @@ public class Game implements IGame {
             machineThread = null;
         }
     }
+
     private void startMachineTurn() {
 
         if (!battleStarted || gameOver || playerTurn) {
@@ -237,4 +243,44 @@ public class Game implements IGame {
         machineThread = new MachineTurnThread(this);
         machineThread.start();
     }
+
+    private void saveGame() {
+
+        GameState state = new GameState(
+                playerBoard,
+                machineBoard,
+                shotStrategy,
+                playerTurn,
+                gameOver
+        );
+
+        PlayerInfo info = new PlayerInfo(
+                nickname,
+                machineBoard.getSunkCount(),
+                playerBoard.getSunkCount(),
+                gameOver
+        );
+
+        try {
+
+            saveManager.saveState(state);
+            saveManager.savePlayerInfo(info);
+
+        }
+        catch (IOException e) {
+
+            String message = "Error al guardar la partida: "
+                    + e.getMessage();
+
+            System.err.println(message);
+
+            for (IGameObserver observer : observers) {
+                Platform.runLater(() ->
+                        observer.onSaveError(message));
+
+        }
+
+    }
+    }
+
 }
