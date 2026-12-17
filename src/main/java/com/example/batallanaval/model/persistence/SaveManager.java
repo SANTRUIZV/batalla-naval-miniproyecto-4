@@ -5,6 +5,7 @@ import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import com.example.batallanaval.model.board.ShipType;
 
 /**
  * Gestiona el almacenamiento y la recuperación de partidas
@@ -50,7 +51,19 @@ public class SaveManager {
         try (ObjectInputStream input = new ObjectInputStream(
                 Files.newInputStream(stateFile))) {
 
-            return (GameState) input.readObject();
+            Object object = input.readObject();
+
+            if (!(object instanceof GameState state)) {
+                throw new IOException("El archivo no contiene una partida válida.");
+            }
+
+            if (state.getPlayerBoard() == null
+                    || state.getMachineBoard() == null
+                    || state.getShotStrategy() == null) {
+                throw new IOException("El estado de la partida está incompleto.");
+            }
+
+            return state;
         }
     }
 
@@ -96,10 +109,19 @@ public class SaveManager {
                 throw new IOException("Formato de archivo incorrecto.");
             }
 
+            int playerSunk = Integer.parseInt(data[1]);
+            int machineSunk = Integer.parseInt(data[2]);
+            int totalShips = ShipType.totalShips();
+
+            if (data[0].isBlank()
+                    || playerSunk < 0 || playerSunk > totalShips
+                    || machineSunk < 0 || machineSunk > totalShips
+                    || (!data[3].equals("true") && !data[3].equals("false"))) {
+                throw new IOException("Datos del jugador inválidos.");
+            }
+
             return new PlayerInfo(
-                    data[0],
-                    Integer.parseInt(data[1]),
-                    Integer.parseInt(data[2]),
+                    data[0], playerSunk, machineSunk,
                     Boolean.parseBoolean(data[3])
             );
 
@@ -108,13 +130,12 @@ public class SaveManager {
         }
     }
 
+
     /**
-     * Comprueba si existen los archivos de guardado
-     * y si el archivo del jugador indica que la partida
-     * aún no ha terminado.
+     * Comprueba si existe una partida sin terminar y verifica
+     * la consistencia de los archivos de guardado.
      *
-     * @return true si existen ambos archivos y la partida
-     *         figura como no terminada
+     * @return true si existe una partida válida para continuar
      */
     public boolean hasUnfinishedGame() {
 
@@ -123,10 +144,26 @@ public class SaveManager {
         }
 
         try {
-            return !loadPlayerInfo().isFinished();
 
-        } catch (IOException e) {
+            PlayerInfo info = loadPlayerInfo();
+
+            if (info.isFinished()) {
+                return false;
+            }
+
+            GameState state = loadState();
+
+            return !state.isFinished()
+                    && state.getPlayerBoard().isFleetComplete()
+                    && state.getMachineBoard().isFleetComplete()
+                    && !state.getPlayerBoard().allSunk()
+                    && !state.getMachineBoard().allSunk()
+                    && info.getPlayerSunkCount() == state.getMachineBoard().getSunkCount()
+                    && info.getMachineSunkCount() == state.getPlayerBoard().getSunkCount();
+
+        } catch (IOException | ClassNotFoundException e) {
             return false;
         }
     }
+
 }
