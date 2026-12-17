@@ -59,6 +59,10 @@
     -fx-background-color: linear-gradient(to bottom, #0b3954, #0a4f66);
 }
 
+.enemy-fleet-root {
+    -fx-background-color: linear-gradient(to bottom, #0b3954, #0a4f66);
+}
+
 .sidebar {
     -fx-background-color: rgba(4, 34, 48, 0.55);
     -fx-background-radius: 12px;
