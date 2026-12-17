@@ -178,3 +178,95 @@
 .message-error {
     -fx-text-fill: #ff8a80;
 }
+
+/* ---------- Ventana de batalla ---------- */
+
+.battle-root {
+    -fx-background-color: linear-gradient(to bottom, #0b3954, #0a4f66);
+}
+
+.battle-header {
+    -fx-background-color: rgba(4, 34, 48, 0.55);
+    -fx-background-radius: 12px;
+    -fx-padding: 12px 18px;
+    -fx-alignment: center-left;
+}
+
+.battle-nickname {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #f2f7fa;
+}
+
+.battle-subtitle {
+    -fx-font-size: 12px;
+    -fx-text-fill: #b8e0e8;
+}
+
+.turn-label {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-padding: 7px 16px;
+    -fx-background-radius: 16px;
+}
+
+.turn-player {
+    -fx-text-fill: #082032;
+    -fx-background-color: #9be7a8;
+}
+
+.turn-machine {
+    -fx-text-fill: #fff3e0;
+    -fx-background-color: #d62828;
+}
+
+.battle-side {
+    -fx-padding: 8px;
+}
+
+.battle-message-pane {
+    -fx-padding: 0 18px;
+}
+
+.battle-hint {
+    -fx-font-size: 13px;
+    -fx-text-fill: #b8e0e8;
+    -fx-text-alignment: center;
+}
+
+.battle-main-board .board-cell {
+    -fx-cursor: crosshair;
+}
+
+.battle-main-board .board-cell:hover,
+.battle-main-board .board-cell.cell-hover {
+    -fx-background-color: #ffd166;
+    -fx-border-color: #ffb703;
+}
+
+.battle-main-board:disabled {
+    -fx-opacity: 0.85;
+}
+
+.battle-main-board:disabled .board-cell {
+    -fx-cursor: default;
+}
+
+.battle-status-bar {
+    -fx-alignment: center-left;
+}
+
+.sunk-count-label {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #e8f4f7;
+}
+
+.legend-item {
+    -fx-alignment: center-left;
+}
+
+.legend-text {
+    -fx-font-size: 12px;
+    -fx-text-fill: #e8f4f7;
+}
