@@ -6,12 +6,25 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
+/**
+ * Gestiona el almacenamiento y la recuperación de partidas
+ * mediante archivos planos y serialización de objetos.
+ *
+ * @author Jose Luis Valencia
+ * @version 1.0
+ */
 public class SaveManager {
 
     private final Path savesDirectory = Paths.get("saves");
     private final Path stateFile = savesDirectory.resolve("game.ser");
     private final Path playerFile = savesDirectory.resolve("player.txt");
 
+    /**
+     * Guarda el estado serializable de la partida.
+     *
+     * @param state estado actual del juego
+     * @throws IOException si ocurre un error de escritura
+     */
     public void saveState(GameState state) throws IOException {
 
         Files.createDirectories(savesDirectory);
@@ -23,6 +36,14 @@ public class SaveManager {
         }
     }
 
+    /**
+     * Recupera el estado serializado de la partida.
+     *
+     * @return estado de la partida guardada
+     * @throws IOException si ocurre un error de lectura
+     * @throws ClassNotFoundException si no se encuentra
+     *         una clase durante la deserialización
+     */
     public GameState loadState()
             throws IOException, ClassNotFoundException {
 
@@ -33,6 +54,12 @@ public class SaveManager {
         }
     }
 
+    /**
+     * Guarda la información del jugador en un archivo plano.
+     *
+     * @param info información del jugador
+     * @throws IOException si ocurre un error de escritura
+     */
     public void savePlayerInfo(PlayerInfo info) throws IOException {
 
         Files.createDirectories(savesDirectory);
@@ -46,6 +73,13 @@ public class SaveManager {
         }
     }
 
+    /**
+     * Recupera la información del jugador desde el archivo plano.
+     *
+     * @return información del jugador
+     * @throws IOException si ocurre un error de lectura
+     *         o los datos tienen un formato incorrecto
+     */
     public PlayerInfo loadPlayerInfo() throws IOException {
 
         try (BufferedReader reader = Files.newBufferedReader(playerFile)) {
@@ -74,6 +108,14 @@ public class SaveManager {
         }
     }
 
+    /**
+     * Comprueba si existen los archivos de guardado
+     * y si el archivo del jugador indica que la partida
+     * aún no ha terminado.
+     *
+     * @return true si existen ambos archivos y la partida
+     *         figura como no terminada
+     */
     public boolean hasUnfinishedGame() {
 
         if (!Files.exists(stateFile) || !Files.exists(playerFile)) {
