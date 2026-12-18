@@ -3,12 +3,15 @@ package com.example.batallanaval.controller;
 import com.example.batallanaval.model.board.Board;
 import com.example.batallanaval.model.board.ShotResult;
 import com.example.batallanaval.model.exceptions.CellAlreadyShotException;
+import com.example.batallanaval.model.game.Game;
 import com.example.batallanaval.model.game.IGame;
 import com.example.batallanaval.model.game.IGameObserver;
 import com.example.batallanaval.view.BoardView;
+import com.example.batallanaval.view.PlacementStage;
 import com.example.batallanaval.view.alert.AlertBox;
 import com.example.batallanaval.view.alert.IAlertBox;
 import com.example.batallanaval.view.shapes.MarkerShapes;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -41,6 +44,12 @@ public class BattleController implements IGameObserver {
 
     /** Clase CSS del turno de la máquina. */
     private static final String TURN_MACHINE_CLASS = "turn-machine";
+
+    /** Clase CSS del resultado de victoria. */
+    private static final String GAME_WON_CLASS = "turn-victory";
+
+    /** Clase CSS del resultado de derrota. */
+    private static final String GAME_LOST_CLASS = "turn-defeat";
 
     @FXML
     private Label nicknameLabel;
@@ -107,7 +116,7 @@ public class BattleController implements IGameObserver {
         game.addObserver(this);
 
         if (game.isGameOver()) {
-            onGameOver(game.playerWon());
+            applyGameOverVisual(game.playerWon());
         }
     }
 
@@ -273,19 +282,62 @@ public class BattleController implements IGameObserver {
      */
     @Override
     public void onGameOver(boolean playerWon) {
-        turnLabel.getStyleClass().removeAll(TURN_PLAYER_CLASS, TURN_MACHINE_CLASS);
+        applyGameOverVisual(playerWon);
+
+        boolean playAgain = alertBox.showGameOver(
+                playerWon ? "¡Victoria!" : "Derrota",
+                playerWon
+                        ? "Hundiste toda la flota enemiga. ¿Quieres jugar de nuevo?"
+                        : "La máquina hundió toda tu flota. ¿Quieres jugar de nuevo?");
+
+        if (playAgain) {
+            restartGame();
+        } else {
+            exitGame();
+        }
+    }
+
+    /**
+     * Pinta el resultado final en la ventana de batalla.
+     *
+     * @param playerWon true si ganó el jugador humano
+     */
+    private void applyGameOverVisual(boolean playerWon) {
+        turnLabel.getStyleClass().removeAll(
+                TURN_PLAYER_CLASS, TURN_MACHINE_CLASS, GAME_WON_CLASS, GAME_LOST_CLASS);
         if (playerWon) {
             turnLabel.setText("¡Ganaste!");
-            turnLabel.getStyleClass().add(TURN_PLAYER_CLASS);
+            turnLabel.getStyleClass().add(GAME_WON_CLASS);
             showMessage("Hundiste toda la flota enemiga.", false);
         } else {
             turnLabel.setText("¡Perdiste!");
-            turnLabel.getStyleClass().add(TURN_MACHINE_CLASS);
+            turnLabel.getStyleClass().add(GAME_LOST_CLASS);
             showMessage("La máquina hundió toda tu flota.", true);
         }
         machineBoardView.setDisable(true);
         clearHover();
         updateSunkCounts();
+    }
+
+    /**
+     * Detiene la partida actual y abre una nueva colocación de flota con el
+     * mismo nickname.
+     */
+    private void restartGame() {
+        String nickname = game.getNickname();
+        game.stop();
+        IGame nextGame = new Game();
+        nextGame.newGame(nickname);
+        new PlacementStage(nextGame).show();
+        turnLabel.getScene().getWindow().hide();
+    }
+
+    /**
+     * Detiene la partida y cierra la aplicación.
+     */
+    private void exitGame() {
+        game.stop();
+        Platform.exit();
     }
 
     /**

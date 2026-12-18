@@ -101,7 +101,12 @@ public class WelcomeController {
     private void onPlay() {
         nickname = nicknameField.getText().trim();
         IGame game = new Game();
-        game.newGame(nickname);
+        try {
+            game.newGame(nickname);
+        } catch (IllegalArgumentException e) {
+            alertBox.showError("Nickname inválido", e.getMessage());
+            return;
+        }
         new PlacementStage(game).show();
         playButton.getScene().getWindow().hide();
     }

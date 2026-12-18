@@ -1,7 +1,11 @@
 package com.example.batallanaval.view.alert;
 
+import javafx.scene.Node;
 import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
+
+import java.net.URL;
 
 /**
  * Implementación de {@link IAlertBox} usando las ventanas de alerta de JavaFX.
@@ -44,6 +48,28 @@ public class AlertBox implements IAlertBox {
     }
 
     /**
+     * {@inheritDoc}
+     */
+    @Override
+    public boolean showGameOver(String title, String message) {
+        Alert alert = build(Alert.AlertType.CONFIRMATION, title, message);
+        ButtonType playAgain = new ButtonType("Jugar de nuevo", ButtonBar.ButtonData.YES);
+        ButtonType exit = new ButtonType("Salir", ButtonBar.ButtonData.NO);
+        alert.getButtonTypes().setAll(playAgain, exit);
+
+        Node playAgainButton = alert.getDialogPane().lookupButton(playAgain);
+        if (playAgainButton != null) {
+            playAgainButton.getStyleClass().add("primary-button");
+        }
+        Node exitButton = alert.getDialogPane().lookupButton(exit);
+        if (exitButton != null) {
+            exitButton.getStyleClass().add("danger-button");
+        }
+
+        return alert.showAndWait().orElse(exit) == playAgain;
+    }
+
+    /**
      * Construye y muestra una alerta sin opciones de respuesta.
      *
      * @param type    tipo de alerta (información, error, etc.)
@@ -67,6 +93,10 @@ public class AlertBox implements IAlertBox {
         alert.setTitle(title);
         alert.setHeaderText(title);
         alert.setContentText(message);
+        URL cssUrl = getClass().getResource("/com/example/batallanaval/styles.css");
+        if (cssUrl != null) {
+            alert.getDialogPane().getStylesheets().add(cssUrl.toExternalForm());
+        }
         return alert;
     }
 }

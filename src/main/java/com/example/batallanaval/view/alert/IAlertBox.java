@@ -36,4 +36,15 @@ public interface IAlertBox {
      * @return true si el jugador eligió Aceptar; false si eligió Cancelar o cerró la ventana
      */
     boolean showConfirmation(String title, String message);
+
+    /**
+     * Muestra la alerta de fin de partida con las opciones "Jugar de nuevo"
+     * y "Salir".
+     *
+     * @param title   título de la ventana
+     * @param message resultado de la partida que se le muestra al jugador
+     * @return true si el jugador eligió "Jugar de nuevo"; false si eligió
+     *         "Salir" o cerró la ventana
+     */
+    boolean showGameOver(String title, String message);
 }
