@@ -2,20 +2,32 @@
 package com.example.batallanaval.model.game;
 
 import com.example.batallanaval.model.board.Board;
+import com.example.batallanaval.model.board.Coordinate;
 import com.example.batallanaval.model.board.ShotResult;
 import com.example.batallanaval.model.machine.IShotStrategy;
 import com.example.batallanaval.model.machine.RandomShotStrategy;
 import com.example.batallanaval.model.persistence.GameState;
 import com.example.batallanaval.model.persistence.PlayerInfo;
-import com.example.batallanaval.model.board.Coordinate;
 import com.example.batallanaval.model.persistence.SaveManager;
-import java.io.IOException;
 
 import javafx.application.Platform;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Administra la lógica principal de Batalla Naval.
+ *
+ * Implementa el patrón Facade para facilitar el acceso
+ * de los controladores a las operaciones del juego.
+ *
+ * Gestiona los tableros, los turnos, los disparos,
+ * los observadores y el guardado automático.
+ *
+ * @author Jose Luis Valencia
+ * @version 1.0
+ */
 public class Game implements IGame {
 
     private Board playerBoard;
@@ -29,10 +41,16 @@ public class Game implements IGame {
     private IShotStrategy shotStrategy;
     private MachineTurnThread machineThread;
 
+    private final List<IGameObserver> observers = new ArrayList<>();
     private final SaveManager saveManager = new SaveManager();
 
-    private final List<IGameObserver> observers = new ArrayList<>();
-
+    /**
+     * Crea una nueva partida y coloca aleatoriamente
+     * la flota de la máquina.
+     *
+     * @param nickname nombre del jugador
+     * @throws IllegalArgumentException si el nombre no es válido
+     */
     @Override
     public void newGame(String nickname) {
 
@@ -61,6 +79,13 @@ public class Game implements IGame {
         gameOver = false;
     }
 
+    /**
+     * Recupera los datos de una partida guardada
+     * y reanuda el turno de la máquina si corresponde.
+     *
+     * @param state estado guardado de la partida
+     * @param info información guardada del jugador
+     */
     @Override
     public void loadGame(GameState state, PlayerInfo info) {
 
@@ -75,26 +100,42 @@ public class Game implements IGame {
         playerTurn = state.isPlayerTurn();
         gameOver = state.isFinished();
         battleStarted = true;
+
         if (!gameOver && !playerTurn) {
             startMachineTurn();
         }
     }
 
+    /**
+     * @return tablero del jugador humano
+     */
     @Override
     public Board getPlayerBoard() {
         return playerBoard;
     }
 
+    /**
+     * @return tablero de la máquina
+     */
     @Override
     public Board getMachineBoard() {
         return machineBoard;
     }
 
+    /**
+     * @return nombre del jugador
+     */
     @Override
     public String getNickname() {
         return nickname;
     }
 
+    /**
+     * Inicia la batalla y realiza el guardado inicial.
+     *
+     * @throws IllegalStateException si la flota está incompleta
+     *         o la batalla ya comenzó
+     */
     @Override
     public void startBattle() {
 
@@ -110,14 +151,27 @@ public class Game implements IGame {
 
         battleStarted = true;
         playerTurn = true;
+
         saveGame();
     }
 
+    /**
+     * @return true si la batalla ha comenzado
+     */
     @Override
     public boolean isBattleStarted() {
         return battleStarted;
     }
 
+    /**
+     * Procesa un disparo del humano, actualiza el turno,
+     * guarda la partida y notifica a los observadores.
+     *
+     * @param row fila del disparo
+     * @param col columna del disparo
+     * @return resultado del disparo
+     * @throws IllegalStateException si no puede disparar
+     */
     @Override
     public ShotResult playerShoot(int row, int col) {
 
@@ -134,7 +188,9 @@ public class Game implements IGame {
         } else if (result == ShotResult.WATER) {
             playerTurn = false;
         }
+
         saveGame();
+
         boolean finished = gameOver;
         boolean currentTurn = playerTurn;
 
@@ -160,7 +216,12 @@ public class Game implements IGame {
         return result;
     }
 
-
+    /**
+     * Ejecuta un disparo de la máquina utilizando
+     * la estrategia de disparo configurada.
+     *
+     * @return true si la máquina debe continuar disparando
+     */
     boolean machineShoot() {
 
         if (!battleStarted || gameOver || playerTurn) {
@@ -180,7 +241,9 @@ public class Game implements IGame {
         } else if (result == ShotResult.WATER) {
             playerTurn = true;
         }
+
         saveGame();
+
         boolean finished = gameOver;
         boolean currentTurn = playerTurn;
 
@@ -202,36 +265,10 @@ public class Game implements IGame {
         return !gameOver && !playerTurn;
     }
 
-
-    @Override
-    public boolean isPlayerTurn() {
-        return playerTurn;
-    }
-
-    @Override
-    public boolean isGameOver() {
-        return gameOver;
-    }
-
-    @Override
-    public boolean playerWon() {
-        return gameOver && machineBoard.allSunk();
-    }
-
-    @Override
-    public void addObserver(IGameObserver observer) {
-        observers.add(observer);
-    }
-
-    @Override
-    public void stop() {
-
-        if (machineThread != null) {
-            machineThread.cancelTurn();
-            machineThread = null;
-        }
-    }
-
+    /**
+     * Inicia el hilo de disparos automáticos
+     * cuando corresponde el turno de la máquina.
+     */
     private void startMachineTurn() {
 
         if (!battleStarted || gameOver || playerTurn) {
@@ -244,6 +281,13 @@ public class Game implements IGame {
         machineThread.start();
     }
 
+    /**
+     * Guarda el estado actual de la partida mediante
+     * archivos planos y serialización.
+     *
+     * Si ocurre un error de escritura, notifica
+     * a los observadores sin finalizar la partida.
+     */
     private void saveGame() {
 
         GameState state = new GameState(
@@ -266,8 +310,7 @@ public class Game implements IGame {
             saveManager.saveState(state);
             saveManager.savePlayerInfo(info);
 
-        }
-        catch (IOException e) {
+        } catch (IOException e) {
 
             String message = "Error al guardar la partida: "
                     + e.getMessage();
@@ -277,10 +320,54 @@ public class Game implements IGame {
             for (IGameObserver observer : observers) {
                 Platform.runLater(() ->
                         observer.onSaveError(message));
-
+            }
         }
-
-    }
     }
 
+    /**
+     * @return true si es el turno del humano
+     */
+    @Override
+    public boolean isPlayerTurn() {
+        return playerTurn;
+    }
+
+    /**
+     * @return true si la partida ha terminado
+     */
+    @Override
+    public boolean isGameOver() {
+        return gameOver;
+    }
+
+    /**
+     * @return true si el humano ganó la partida
+     */
+    @Override
+    public boolean playerWon() {
+        return gameOver && machineBoard.allSunk();
+    }
+
+    /**
+     * Registra un observador para recibir notificaciones
+     * sobre los acontecimientos de la partida.
+     *
+     * @param observer observador registrado
+     */
+    @Override
+    public void addObserver(IGameObserver observer) {
+        observers.add(observer);
+    }
+
+    /**
+     * Cancela el hilo correspondiente al turno de la máquina.
+     */
+    @Override
+    public void stop() {
+
+        if (machineThread != null) {
+            machineThread.cancelTurn();
+            machineThread = null;
+        }
+    }
 }
