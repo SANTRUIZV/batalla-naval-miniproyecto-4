@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.example.batallanaval.controller.BattleController"
+            prefWidth="1120"
+            prefHeight="720"
+            styleClass="battle-root">
+    <padding>
+        <Insets top="16" right="24" bottom="16" left="24"/>
+    </padding>
+
+    <top>
+        <HBox spacing="20" alignment="CENTER_LEFT" styleClass="battle-header">
+            <VBox spacing="2">
+                <Label fx:id="nicknameLabel" text="Jugador" styleClass="battle-nickname"/>
+                <Label text="Batalla Naval" styleClass="battle-subtitle"/>
+            </VBox>
+            <Label fx:id="turnLabel" text="Turno" styleClass="turn-label"/>
+        </HBox>
+    </top>
+
+    <left>
+        <VBox spacing="8" alignment="CENTER" styleClass="battle-side">
+            <Label text="Tu tablero (posición)" styleClass="panel-title"/>
+            <StackPane fx:id="playerBoardContainer" styleClass="board-container"/>
+        </VBox>
+    </left>
+
+    <right>
+        <VBox spacing="8" alignment="CENTER" styleClass="battle-side">
+            <Label text="Tablero enemigo" styleClass="panel-title"/>
+            <StackPane fx:id="machineBoardContainer" styleClass="board-container"/>
+        </VBox>
+    </right>
+
+    <center>
+        <VBox spacing="8" alignment="CENTER" styleClass="battle-message-pane">
+            <Label text="Haz clic en el tablero enemigo para disparar." styleClass="battle-hint"/>
+            <Label fx:id="messageLabel" wrapText="true" styleClass="message-label"/>
+        </VBox>
+    </center>
+
+    <bottom>
+        <VBox spacing="8" styleClass="bottom-bar">
+            <HBox spacing="28" alignment="CENTER_LEFT" styleClass="battle-status-bar">
+                <Label fx:id="playerSunkLabel" text="Barcos enemigos hundidos: 0" styleClass="sunk-count-label"/>
+                <Label fx:id="machineSunkLabel" text="Barcos tuyos hundidos: 0" styleClass="sunk-count-label"/>
+                <HBox fx:id="legendBox" spacing="16" alignment="CENTER_LEFT" styleClass="legend-box"/>
+            </HBox>
+        </VBox>
+    </bottom>
+</BorderPane>

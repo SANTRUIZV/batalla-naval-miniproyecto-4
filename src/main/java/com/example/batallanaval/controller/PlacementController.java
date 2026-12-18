@@ -5,7 +5,10 @@ import com.example.batallanaval.model.board.Orientation;
 import com.example.batallanaval.model.board.Ship;
 import com.example.batallanaval.model.board.ShipType;
 import com.example.batallanaval.model.exceptions.InvalidPlacementException;
+import com.example.batallanaval.model.game.IGame;
+import com.example.batallanaval.view.BattleStage;
 import com.example.batallanaval.view.BoardView;
+import com.example.batallanaval.view.EnemyFleetStage;
 import com.example.batallanaval.view.alert.AlertBox;
 import com.example.batallanaval.view.alert.IAlertBox;
 import com.example.batallanaval.view.shapes.ShipShape;
@@ -78,6 +81,12 @@ public class PlacementController {
     /** Tablero del humano que se está armando. */
     private Board board = new Board();
 
+    /** Partida en curso; se asigna cuando la ventana recibe el juego. */
+    private IGame game;
+
+    /** Ventana de verificación de la flota enemiga, si está abierta. */
+    private EnemyFleetStage enemyFleetStage;
+
     /** Tablero visual reutilizable. */
     private BoardView boardView;
 
@@ -94,6 +103,22 @@ public class PlacementController {
         installBoardHandlers();
         refreshView();
         showMessage("Arrastra los barcos al tablero o pulsa Aleatorio.", false);
+    }
+
+    /**
+     * Asocia la ventana con la partida en curso y usa el tablero del jugador
+     * de esa partida.
+     *
+     * @param game partida en curso
+     */
+    public void setGame(IGame game) {
+        this.game = game;
+        if (game != null) {
+            this.board = game.getPlayerBoard();
+            if (boardView != null) {
+                refreshView();
+            }
+        }
     }
 
     /**
@@ -334,18 +359,26 @@ public class PlacementController {
     }
 
     /**
-     * Handler base del botón "Ver flota enemiga". La ventana de verificación
-     * se agrega en J5.
+     * Handler del botón "Ver flota enemiga": abre la ventana de verificación
+     * con el tablero de la máquina (HU-3).
      */
     @FXML
     private void onEnemyFleet() {
-        alertBox.showInfo("Flota enemiga",
-                "La verificación de la flota enemiga estará disponible próximamente.");
+        if (game == null) {
+            alertBox.showError("Flota enemiga", "No hay una partida activa.");
+            return;
+        }
+        if (enemyFleetStage != null && enemyFleetStage.isShowing()) {
+            enemyFleetStage.close();
+        }
+        enemyFleetStage = new EnemyFleetStage(game.getMachineBoard());
+        enemyFleetStage.show();
     }
 
     /**
-     * Handler base del botón "Iniciar batalla". La transición a la batalla
-     * se conecta en J4.
+     * Handler del botón "Iniciar batalla": inicia la batalla en el juego,
+     * cierra la verificación de flota si quedó abierta y abre la ventana
+     * de batalla.
      */
     @FXML
     private void onStartBattle() {
@@ -353,7 +386,21 @@ public class PlacementController {
             showMessage("Debes colocar los 10 barcos antes de iniciar.", true);
             return;
         }
-        alertBox.showInfo("Batalla Naval", "¡Flota lista! La batalla estará disponible próximamente.");
+        if (game == null) {
+            alertBox.showError("Batalla Naval", "No hay una partida activa.");
+            return;
+        }
+        try {
+            game.startBattle();
+        } catch (IllegalStateException e) {
+            showMessage(e.getMessage(), true);
+            return;
+        }
+        if (enemyFleetStage != null && enemyFleetStage.isShowing()) {
+            enemyFleetStage.close();
+        }
+        new BattleStage(game).show();
+        startBattleButton.getScene().getWindow().hide();
     }
 
     /**

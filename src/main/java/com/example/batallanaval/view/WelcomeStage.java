@@ -1,5 +1,6 @@
 package com.example.batallanaval.view;
 
+import com.example.batallanaval.controller.WelcomeController;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -26,6 +27,9 @@ public class WelcomeStage extends Stage {
     private static final String CSS_PATH = "/com/example/batallanaval/styles.css";
     private static final String ICON_PATH = "/com/example/batallanaval/images/favicon.png";
 
+    /** Controlador de la ventana de inicio. */
+    private WelcomeController controller;
+
     /**
      * Guarda la única instancia de la ventana; se crea la primera vez que se pide.
      */
@@ -49,6 +53,7 @@ public class WelcomeStage extends Stage {
         loadView();
         loadIcon();
         sizeToScene();
+        setOnShown(event -> controller.checkUnfinishedGame(this));
     }
 
     /**
@@ -61,6 +66,7 @@ public class WelcomeStage extends Stage {
                     "No se encontró " + VIEW_PATH);
             FXMLLoader loader = new FXMLLoader(viewUrl);
             Parent root = loader.load();
+            controller = loader.getController();
             Scene scene = new Scene(root);
             URL cssUrl = getClass().getResource(CSS_PATH);
             if (cssUrl != null) {
