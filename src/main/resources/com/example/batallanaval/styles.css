@@ -170,6 +170,29 @@
     -fx-background-color: rgba(184, 224, 232, 0.45);
 }
 
+.secondary-button:disabled {
+    -fx-opacity: 0.45;
+    -fx-cursor: default;
+}
+
+.danger-button {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #fff3e0;
+    -fx-background-color: #d62828;
+    -fx-background-radius: 16px;
+    -fx-padding: 8px 16px;
+    -fx-cursor: hand;
+}
+
+.danger-button:hover {
+    -fx-background-color: #e63946;
+}
+
+.danger-button:pressed {
+    -fx-background-color: #a4161a;
+}
+
 .message-label {
     -fx-font-size: 13px;
     -fx-min-height: 18px;
@@ -224,6 +247,16 @@
     -fx-background-color: #d62828;
 }
 
+.turn-victory {
+    -fx-text-fill: #082032;
+    -fx-background-color: #ffb703;
+}
+
+.turn-defeat {
+    -fx-text-fill: #fff3e0;
+    -fx-background-color: #a4161a;
+}
+
 .battle-side {
     -fx-padding: 8px;
 }
@@ -262,6 +295,12 @@
     -fx-cursor: default;
 }
 
+.battle-main-board:disabled .board-cell:hover,
+.battle-main-board:disabled .board-cell.cell-hover {
+    -fx-background-color: #8ccfe0;
+    -fx-border-color: #0b3954;
+}
+
 .battle-status-bar {
     -fx-alignment: center-left;
 }
@@ -279,4 +318,29 @@
 .legend-text {
     -fx-font-size: 12px;
     -fx-text-fill: #e8f4f7;
+}
+
+/* ---------- Alertas ---------- */
+
+.dialog-pane {
+    -fx-background-color: #0b3954;
+}
+
+.dialog-pane > .header-panel {
+    -fx-background-color: #062a3a;
+}
+
+.dialog-pane > .header-panel .label {
+    -fx-text-fill: #f2f7fa;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+
+.dialog-pane > .content.label {
+    -fx-text-fill: #e8f4f7;
+    -fx-font-size: 13px;
+}
+
+.dialog-pane .button {
+    -fx-cursor: hand;
 }
