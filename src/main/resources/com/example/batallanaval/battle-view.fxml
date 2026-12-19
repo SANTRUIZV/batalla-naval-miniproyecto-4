@@ -4,14 +4,13 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
 <BorderPane xmlns="http://javafx.com/javafx/21"
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.example.batallanaval.controller.BattleController"
-            prefWidth="1120"
-            prefHeight="720"
             styleClass="battle-root">
     <padding>
         <Insets top="16" right="24" bottom="16" left="24"/>
@@ -24,28 +23,26 @@
                 <Label text="Batalla Naval" styleClass="battle-subtitle"/>
             </VBox>
             <Label fx:id="turnLabel" text="Turno" styleClass="turn-label"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <VBox spacing="4" alignment="CENTER_RIGHT" maxWidth="460" styleClass="battle-message-pane">
+                <Label text="Haz clic en el tablero enemigo para disparar."
+                       wrapText="true" styleClass="battle-hint"/>
+                <Label fx:id="messageLabel" wrapText="true" styleClass="message-label, battle-message"/>
+            </VBox>
         </HBox>
     </top>
 
-    <left>
-        <VBox spacing="8" alignment="CENTER" styleClass="battle-side">
-            <Label text="Tu tablero (posición)" styleClass="panel-title"/>
-            <StackPane fx:id="playerBoardContainer" styleClass="board-container"/>
-        </VBox>
-    </left>
-
-    <right>
-        <VBox spacing="8" alignment="CENTER" styleClass="battle-side">
-            <Label text="Tablero enemigo" styleClass="panel-title"/>
-            <StackPane fx:id="machineBoardContainer" styleClass="board-container"/>
-        </VBox>
-    </right>
-
     <center>
-        <VBox spacing="8" alignment="CENTER" styleClass="battle-message-pane">
-            <Label text="Haz clic en el tablero enemigo para disparar." styleClass="battle-hint"/>
-            <Label fx:id="messageLabel" wrapText="true" styleClass="message-label"/>
-        </VBox>
+        <HBox spacing="24" alignment="CENTER">
+            <VBox spacing="8" alignment="CENTER" styleClass="battle-side">
+                <Label text="Tu tablero (posición)" styleClass="panel-title"/>
+                <StackPane fx:id="playerBoardContainer" styleClass="board-container"/>
+            </VBox>
+            <VBox spacing="8" alignment="CENTER" styleClass="battle-side">
+                <Label text="Tablero enemigo" styleClass="panel-title"/>
+                <StackPane fx:id="machineBoardContainer" styleClass="board-container"/>
+            </VBox>
+        </HBox>
     </center>
 
     <bottom>

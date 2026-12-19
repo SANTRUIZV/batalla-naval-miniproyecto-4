@@ -18,7 +18,7 @@ import java.util.Objects;
  * Ventana de colocación de la flota (HU-1).
  * <p>
  * Carga {@code placement-view.fxml}, aplica la hoja de estilos, agrega el
- * icono si existe y no se puede redimensionar. Trabaja sobre el tablero del
+ * icono si existe y se puede redimensionar. Trabaja sobre el tablero del
  * jugador de la partida recibida.
  *
  * @author Juan Manuel Cadena
@@ -41,7 +41,6 @@ public class PlacementStage extends Stage {
     public PlacementStage(IGame game) {
         this.game = Objects.requireNonNull(game, "El juego no puede ser null");
         setTitle("Batalla Naval - Colocación de flota");
-        setResizable(false);
         setOnCloseRequest(event -> {
             game.stop();
             Platform.exit();
@@ -56,24 +55,18 @@ public class PlacementStage extends Stage {
             controller = loader.getController();
             controller.setGame(game);
 
-            Scene scene = new Scene(root);
-            URL cssUrl = getClass().getResource(CSS_PATH);
-            if (cssUrl != null) {
-                scene.getStylesheets().add(cssUrl.toExternalForm());
-            }
+            Scene scene = ScalableScene.install(this, root, getClass().getResource(CSS_PATH));
             scene.setOnKeyPressed(event -> {
                 if (event.getCode() == KeyCode.R) {
                     controller.rotate();
                     event.consume();
                 }
             });
-            setScene(scene);
         } catch (IOException e) {
             throw new IllegalStateException("No se pudo cargar la ventana de colocación", e);
         }
 
         loadIcon();
-        sizeToScene();
     }
 
     /**

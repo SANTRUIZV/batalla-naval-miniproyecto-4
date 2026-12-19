@@ -3,7 +3,6 @@ package com.example.batallanaval.view;
 import com.example.batallanaval.controller.WelcomeController;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
-import javafx.scene.Scene;
 import javafx.scene.image.Image;
 import javafx.stage.Stage;
 
@@ -49,10 +48,8 @@ public class WelcomeStage extends Stage {
      */
     private WelcomeStage() {
         setTitle("Batalla Naval");
-        setResizable(false);
         loadView();
         loadIcon();
-        sizeToScene();
         setOnShown(event -> controller.checkUnfinishedGame(this));
     }
 
@@ -67,12 +64,7 @@ public class WelcomeStage extends Stage {
             FXMLLoader loader = new FXMLLoader(viewUrl);
             Parent root = loader.load();
             controller = loader.getController();
-            Scene scene = new Scene(root);
-            URL cssUrl = getClass().getResource(CSS_PATH);
-            if (cssUrl != null) {
-                scene.getStylesheets().add(cssUrl.toExternalForm());
-            }
-            setScene(scene);
+            ScalableScene.install(this, root, getClass().getResource(CSS_PATH));
         } catch (IOException e) {
             throw new IllegalStateException("No se pudo cargar la ventana de inicio", e);
         }
