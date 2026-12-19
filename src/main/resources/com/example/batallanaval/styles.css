@@ -229,13 +229,19 @@
 }
 
 .battle-message-pane {
-    -fx-padding: 0 18px;
+    -fx-padding: 0 4px;
+}
+
+.battle-message {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-alignment: right;
 }
 
 .battle-hint {
     -fx-font-size: 13px;
     -fx-text-fill: #b8e0e8;
-    -fx-text-alignment: center;
+    -fx-text-alignment: right;
 }
 
 .battle-main-board .board-cell {

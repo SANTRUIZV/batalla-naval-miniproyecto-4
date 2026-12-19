@@ -5,7 +5,6 @@ import com.example.batallanaval.model.game.IGame;
 import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
-import javafx.scene.Scene;
 import javafx.scene.image.Image;
 import javafx.stage.Stage;
 
@@ -17,7 +16,7 @@ import java.util.Objects;
  * Ventana de batalla (HU-2).
  * <p>
  * Carga {@code battle-view.fxml}, aplica la hoja de estilos, agrega el icono
- * si existe y no se puede redimensionar. Al cerrarse detiene el hilo de la
+ * si existe y se puede redimensionar. Al cerrarse detiene el hilo de la
  * máquina mediante {@link IGame#stop()}.
  *
  * @author Juan Manuel Cadena
@@ -39,7 +38,6 @@ public class BattleStage extends Stage {
     public BattleStage(IGame game) {
         Objects.requireNonNull(game, "El juego no puede ser null");
         setTitle("Batalla Naval - Batalla");
-        setResizable(false);
         setOnCloseRequest(event -> {
             game.stop();
             Platform.exit();
@@ -54,18 +52,12 @@ public class BattleStage extends Stage {
             controller = loader.getController();
             controller.setGame(game);
 
-            Scene scene = new Scene(root);
-            URL cssUrl = getClass().getResource(CSS_PATH);
-            if (cssUrl != null) {
-                scene.getStylesheets().add(cssUrl.toExternalForm());
-            }
-            setScene(scene);
+            ScalableScene.install(this, root, getClass().getResource(CSS_PATH));
         } catch (IOException e) {
             throw new IllegalStateException("No se pudo cargar la ventana de batalla", e);
         }
 
         loadIcon();
-        sizeToScene();
     }
 
     /**

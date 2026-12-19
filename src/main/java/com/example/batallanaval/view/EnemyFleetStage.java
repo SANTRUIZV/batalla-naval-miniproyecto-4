@@ -3,7 +3,6 @@ package com.example.batallanaval.view;
 import com.example.batallanaval.model.board.Board;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.layout.VBox;
@@ -17,7 +16,7 @@ import java.util.Objects;
  * <p>
  * Muestra un {@link BoardView} con {@code showShips = true} para que el
  * jugador pueda ver la flota de la máquina antes de iniciar la batalla.
- * Tiene icono y no se puede redimensionar.
+ * Tiene icono y se puede redimensionar.
  *
  * @author Juan Manuel Cadena
  * @version 1.0
@@ -35,7 +34,6 @@ public class EnemyFleetStage extends Stage {
     public EnemyFleetStage(Board machineBoard) {
         Objects.requireNonNull(machineBoard, "El tablero de la máquina no puede ser null");
         setTitle("Batalla Naval - Flota enemiga");
-        setResizable(false);
 
         BoardView boardView = new BoardView();
         boardView.render(machineBoard, true);
@@ -48,15 +46,9 @@ public class EnemyFleetStage extends Stage {
         root.setPadding(new Insets(18));
         root.getStyleClass().add("enemy-fleet-root");
 
-        Scene scene = new Scene(root);
-        URL cssUrl = getClass().getResource(CSS_PATH);
-        if (cssUrl != null) {
-            scene.getStylesheets().add(cssUrl.toExternalForm());
-        }
-        setScene(scene);
+        ScalableScene.install(this, root, getClass().getResource(CSS_PATH));
 
         loadIcon();
-        sizeToScene();
     }
 
     /**
